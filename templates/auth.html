@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}{% if mode=='login' %}Sign In{% else %}Create Account{% endif %} — EthioHomes{% endblock %}
+{% block extra_head %}
+<style>
+.auth-page{
+  min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr;
+}
+.auth-left{
+  background:linear-gradient(135deg,#0a0f1e 0%,#0d2c6e 100%);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:center;padding:60px 56px;
+}
+.auth-left-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=900&q=70') center/cover;
+  opacity:0.12;
+}
+.auth-left-content{position:relative;z-index:1}
+.auth-left-logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.3rem;color:white;margin-bottom:48px}
+.auth-left-logo .logo-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 6px 20px rgba(37,99,235,0.5)}
+.auth-left h1{font-size:2.4rem;font-weight:900;color:white;line-height:1.15;margin-bottom:16px;letter-spacing:-0.8px}
+.auth-left h1 span{background:linear-gradient(135deg,var(--gold),#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-left p{font-size:0.95rem;color:rgba(255,255,255,0.6);line-height:1.75;margin-bottom:40px;max-width:380px}
+.auth-features{display:flex;flex-direction:column;gap:14px}
+.auth-feat{display:flex;align-items:center;gap:14px;color:rgba(255,255,255,0.85);font-size:0.88rem;font-weight:500}
+.auth-feat-icon{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:var(--t)}
+.auth-feat:hover .auth-feat-icon{background:var(--primary);border-color:var(--primary);transform:scale(1.1)}
+.auth-stats{display:flex;gap:32px;margin-top:48px}
+.auth-stat .num{font-size:1.6rem;font-weight:900;color:white;letter-spacing:-0.3px}
+.auth-stat .lbl{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:2px}
+
+/* Right panel */
+.auth-right{
+  background:white;display:flex;align-items:center;justify-content:center;
+  padding:48px 40px;
+}
+.auth-form-wrap{width:100%;max-width:420px}
+.auth-tabs{display:flex;background:var(--gray-100);border-radius:12px;padding:4px;margin-bottom:32px;gap:4px}
+.tab-btn{
+  flex:1;padding:10px;border:none;background:transparent;border-radius:9px;
+  font-weight:700;font-size:0.88rem;cursor:pointer;transition:var(--t);color:var(--gray-500);font-family:inherit;
+}
+.tab-btn.active{background:white;color:var(--primary);box-shadow:var(--shadow-sm)}
+.tab-btn:hover:not(.active){color:var(--gray-700);background:rgba(255,255,255,0.6)}
+.auth-header-text{margin-bottom:28px}
+.auth-header-text h2{font-size:1.6rem;font-weight:900;color:var(--dark);letter-spacing:-0.4px}
+.auth-header-text p{font-size:0.875rem;color:var(--gray-400);margin-top:5px}
+.input-wrap{position:relative}
+.input-wrap input{padding-left:44px}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none;z-index:1}
+.pwd-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1rem;cursor:pointer;color:var(--gray-400);z-index:1;padding:2px;transition:var(--t-fast)}
+.pwd-eye:hover{color:var(--gray-700)}
+.err-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:11px 14px;font-size:0.84rem;color:var(--red);margin-bottom:18px;display:none;align-items:center;gap:8px}
+.strength-bar{height:4px;border-radius:20px;background:var(--gray-100);margin-top:6px;overflow:hidden}
+.strength-fill{height:100%;border-radius:20px;transition:all 0.4s ease;width:0%}
+.strength-labels{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--gray-300);margin-top:4px}
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.remember-row label{display:flex;align-items:center;gap:7px;font-size:0.83rem;color:var(--gray-500);cursor:pointer;font-weight:500}
+.remember-row input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px}
+.forgot-link{font-size:0.83rem;color:var(--primary);font-weight:600;transition:var(--t-fast)}
+.forgot-link:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--gray-300);font-size:0.78rem;font-weight:600}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-100)}
+.social-login{display:flex;gap:10px;margin-bottom:20px}
+.social-btn-lg{
+  flex:1;padding:11px;border:1.5px solid var(--gray-200);border-radius:10px;
+  background:white;font-size:0.85rem;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:var(--t);font-family:inherit;color:var(--gray-600);
+}
+.social-btn-lg:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light);transform:translateY(-1px)}
+.auth-switch{text-align:center;margin-top:22px;font-size:0.86rem;color:var(--gray-400)}
+.auth-switch a{color:var(--primary);font-weight:700;transition:var(--t-fast)}
+.auth-switch a:hover{text-decoration:underline}
+@media(max-width:768px){
+  .auth-page{grid-template-columns:1fr}
+  .auth-left{display:none}
+  .auth-right{padding:36px 24px}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <div class="auth-left-bg"></div>
+    <div class="auth-left-content">
+      <div class="auth-left-logo">
+        <div class="logo-icon">🏠</div>
+        EthioHomes
+      </div>
+      <h1>Find Your<br><span>Dream Home</span><br>Today</h1>
+      <p>Join thousands of Ethiopians discovering verified properties across 15 cities — powered by AI price prediction.</p>
+      <div class="auth-features">
+        {% for icon,text in [('🏘️','12+ verified listings across Ethiopia'),('🤖','AI price estimator with 89% accuracy'),('❤️','Save and compare your favourite homes'),('📊','Personal dashboard with market insights')] %}
+        <div class="auth-feat">
+          <div class="auth-feat-icon">{{ icon }}</div>
+          <span>{{ text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="auth-stats">
+        <div class="auth-stat"><div class="num">12+</div><div class="lbl">Listings</div></div>
+        <div class="auth-stat"><div class="num">15</div><div class="lbl">Cities</div></div>
+        <div class="auth-stat"><div class="num">89%</div><div class="lbl">AI Accuracy</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      <div class="auth-tabs">
+        <button class="tab-btn {% if mode=='login' %}active{% endif %}" onclick="switchMode('login')">Sign In</button>
+        <button class="tab-btn {% if mode=='signup' %}active{% endif %}" onclick="switchMode('signup')">Register</button>
+      </div>
+
+      <div class="auth-header-text">
+        <h2 id="authTitle">{% if mode=='login' %}Welcome back 👋{% else %}Create account ✨{% endif %}</h2>
+        <p id="authSub">{% if mode=='login' %}Sign in to access your dashboard{% else %}Start finding your dream home today{% endif %}</p>
+      </div>
+
+      <div class="social-login">
+        <button class="social-btn-lg" onclick="showToast('Google login coming soon!','info')">🌐 Google</button>
+        <button class="social-btn-lg" onclick="showToast('Facebook login coming soon!','info')">📘 Facebook</button>
+      </div>
+      <div class="divider">or continue with email</div>
+
+      <div class="err-box" id="errBox">⚠️ <span id="errMsg"></span></div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" style="display:{% if mode=='login' %}block{% else %}none{% endif %}">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" name="email" placeholder="your@email.com" required/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label>Password</label>
+          <div class="input-wrap" style="position:relative">
+            <span class="input-icon">🔒</span>
+            <input type="password" name="password" id="lPwd" placeholder="Your password" required/>
+            <button type="button" class="pwd-eye" onclick="togglePwd('lPwd',this)">👁</button>
+          </div>
+        </div>
+        <div class="remember-row">
+          <label><input type="checkbox"/> Remember me</label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;border-radius:12px;font-size:0.95rem" id="lBtn">
+          <div class="spinner" id="lSpin"></div>
+          <span id="lTxt">Sign In →</span>
+        </button>
+      </form>
+
+      <!-- SIGNUP -->
+      <form id="signupForm" style="display:{% if mode=='signup' %}block{% else %}none{% endif %}">
+        <div class="form-grid-2" style="gap:12px;margin-bottom:14px">
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" name="name" placeholder="Abebe Girma" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <div class="input-wrap">
+              <span class="input-icon">📱</span>
+              <input type="tel" name="phone" placeholder="+251 9xx"/>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" name="email" placeholder="your@email.com" required/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:6px">
+          <label>Password</label>
+          <div class="input-wrap" style="position:relative">
+            <span class="input-icon">🔒</span>
+            <input type="password" name="password" id="sPwd" placeholder="Min. 6 characters"
+              required oninput="checkStrength(this.value)"/>
+            <button type="button" class="pwd-eye" onclick="togglePwd('sPwd',this)">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="sFill"></div></div>
+          <div class="strength-labels"><span>Weak</span><span>Fair</span><span>Good</span><span>Strong</span></div>
+        </div>
+        <div style="margin-bottom:16px"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;border-radius:12px;font-size:0.95rem" id="sBtn">
+          <div class="spinner" id="sSpin"></div>
+          <span id="sTxt">Create Account →</span>
+        </button>
+        <p style="font-size:0.75rem;color:var(--gray-300);text-align:center;margin-top:12px">
+          By registering you agree to our Terms of Service and Privacy Policy
+        </p>
+      </form>
+
+      <div class="auth-switch" id="switchText">
+        {% if mode=='login' %}
+          No account? <a href="#" onclick="switchMode('signup');return false">Create one free →</a>
+        {% else %}
+          Already have an account? <a href="#" onclick="switchMode('login');return false">Sign in →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function switchMode(mode){
+  const isLogin=mode==='login';
+  document.getElementById('loginForm').style.display=isLogin?'block':'none';
+  document.getElementById('signupForm').style.display=isLogin?'none':'block';
+  document.getElementById('authTitle').textContent=isLogin?'Welcome back 👋':'Create account ✨';
+  document.getElementById('authSub').textContent=isLogin?'Sign in to access your dashboard':'Start finding your dream home today';
+  document.getElementById('switchText').innerHTML=isLogin?
+    'No account? <a href="#" onclick="switchMode(\'signup\');return false">Create one free →</a>':
+    'Already have an account? <a href="#" onclick="switchMode(\'login\');return false">Sign in →</a>';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&isLogin)||(i===1&&!isLogin)));
+  document.getElementById('errBox').style.display='none';
+  history.replaceState(null,'',isLogin?'/login':'/signup');
+}
+function togglePwd(id,btn){
+  const i=document.getElementById(id);
+  const show=i.type==='password';
+  i.type=show?'text':'password';
+  btn.textContent=show?'🙈':'👁';
+}
+function checkStrength(pwd){
+  let s=0;
+  if(pwd.length>=6)s++;if(pwd.length>=10)s++;
+  if(/[A-Z]/.test(pwd))s++;if(/[0-9]/.test(pwd))s++;if(/[^a-zA-Z0-9]/.test(pwd))s++;
+  const f=document.getElementById('sFill');
+  const colors=['#ef4444','#f97316','#f59e0b','#10b981','#10b981'];
+  const widths=['20%','40%','60%','80%','100%'];
+  f.style.width=widths[Math.min(s-1,4)]||'0%';
+  f.style.background=colors[Math.min(s-1,4)]||'transparent';
+}
+function submitAuth(fId,url,btnId,spId,txtId){
+  document.getElementById(fId).addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById(btnId);
+    const sp=document.getElementById(spId);
+    const bt=document.getElementById(txtId);
+    const eb=document.getElementById('errBox');
+    btn.disabled=true; sp.style.display='block'; bt.style.display='none'; eb.style.display='none';
+    try{
+      const r=await fetch(url,{method:'POST',body:new FormData(e.target)});
+      const d=await r.json();
+      if(d.success){window.location.href=d.redirect;}
+      else{
+        eb.style.display='flex';
+        document.getElementById('errMsg').textContent=d.error;
+      }
+    }catch(err){eb.style.display='flex';document.getElementById('errMsg').textContent='Connection error. Try again.';}
+    finally{btn.disabled=false;sp.style.display='none';bt.style.display='inline';}
+  });
+}
+submitAuth('loginForm','/login','lBtn','lSpin','lTxt');
+submitAuth('signupForm','/signup','sBtn','sSpin','sTxt');
+</script>
+{% endblock %}

@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }} — EthioHomes{% endblock %}
+{% block extra_head %}
+<style>
+.detail-wrap{max-width:1320px;margin:0 auto;padding:32px 28px}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--gray-400);margin-bottom:24px;flex-wrap:wrap}
+.breadcrumb a{color:var(--primary);transition:var(--t-fast)}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--gray-300)}
+
+.detail-grid{display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start}
+
+/* Gallery */
+.gallery{border-radius:20px;overflow:hidden;margin-bottom:28px;position:relative;box-shadow:var(--shadow-lg)}
+.gallery-main{
+  height:420px;position:relative;overflow:hidden;cursor:pointer;
+}
+.gallery-main img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s ease}
+.gallery-main:hover img{transform:scale(1.04)}
+.gallery-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,15,30,0.7) 0%,transparent 50%);
+  display:flex;align-items:flex-end;padding:24px;
+}
+.gallery-badges{display:flex;gap:8px}
+.gallery-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
+.gallery-thumb{
+  height:90px;overflow:hidden;cursor:pointer;
+  position:relative;
+}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s ease,filter 0.3s ease;filter:brightness(0.8)}
+.gallery-thumb:hover img{transform:scale(1.1);filter:brightness(1)}
+.gallery-thumb.active img{filter:brightness(1);outline:3px solid var(--primary)}
+
+/* Detail header */
+.detail-header{margin-bottom:24px}
+.detail-price{font-size:2.2rem;font-weight:900;color:var(--primary);letter-spacing:-0.8px}
+.detail-price-usd{font-size:0.9rem;color:var(--gray-400);margin-top:2px}
+.detail-title{font-size:1.5rem;font-weight:800;color:var(--dark);margin:10px 0 8px;letter-spacing:-0.4px}
+.detail-location{font-size:0.92rem;color:var(--gray-500);display:flex;align-items:center;gap:6px}
+
+/* Features */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.feat-item{
+  background:var(--gray-50);border-radius:12px;padding:16px;
+  border:1.5px solid var(--gray-100);transition:var(--t);text-align:center;
+}
+.feat-item:hover{border-color:var(--primary);background:var(--primary-light);transform:translateY(-2px)}
+.feat-item .fi-icon{font-size:1.4rem;margin-bottom:6px}
+.feat-item .fi-val{font-size:1rem;font-weight:800;color:var(--dark);letter-spacing:-0.2px}
+.feat-item .fi-lbl{font-size:0.72rem;color:var(--gray-500);margin-top:2px;font-weight:500}
+
+/* Quality bar */
+.qual-section{background:var(--gray-50);border-radius:12px;padding:16px 20px;margin-bottom:20px;border:1px solid var(--gray-100)}
+.qual-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qual-label{font-size:0.82rem;font-weight:700;color:var(--gray-600)}
+.qual-score{font-size:0.9rem;font-weight:800;color:var(--primary)}
+.qual-track{height:8px;background:var(--gray-200);border-radius:20px;overflow:hidden}
+.qual-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--green));transition:width 1.2s ease}
+
+/* Section */
+.detail-section{margin-bottom:28px}
+.detail-section h3{font-size:1rem;font-weight:800;color:var(--dark);margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1.5px solid var(--gray-100);letter-spacing:-0.2px}
+.desc-text{font-size:0.92rem;color:var(--gray-600);line-height:1.85}
+
+/* Info table */
+.info-table{border-radius:12px;overflow:hidden;border:1px solid var(--gray-100)}
+.info-row{display:flex;border-bottom:1px solid var(--gray-50)}
+.info-row:last-child{border-bottom:none}
+.info-row:hover{background:var(--gray-50)}
+.info-key{width:40%;padding:11px 16px;background:var(--gray-50);font-size:0.82rem;font-weight:600;color:var(--gray-500)}
+.info-val{flex:1;padding:11px 16px;font-size:0.85rem;color:var(--dark);font-weight:500}
+
+/* Sidebar */
+.sidebar{display:flex;flex-direction:column;gap:18px;position:sticky;top:88px}
+.s-card{background:white;border-radius:var(--radius);border:1px solid var(--gray-100);box-shadow:var(--shadow);overflow:hidden}
+.s-card-header{padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.s-card-header h3{font-size:0.92rem;font-weight:800;color:var(--dark)}
+.s-card-body{padding:20px}
+
+/* Price card */
+.s-price{font-size:1.8rem;font-weight:900;color:var(--primary);letter-spacing:-0.5px}
+.s-price-usd{font-size:0.82rem;color:var(--gray-400);margin-top:2px;margin-bottom:16px}
+.price-breakdown{border-top:1px solid var(--gray-100);padding-top:14px;margin-top:14px}
+.pb-row{display:flex;justify-content:space-between;font-size:0.82rem;padding:5px 0;color:var(--gray-500)}
+.pb-row.total{font-weight:800;color:var(--dark);font-size:0.88rem;border-top:1px solid var(--gray-100);margin-top:6px;padding-top:10px}
+.s-actions{display:flex;gap:8px;margin-top:16px}
+
+/* Agent */
+.agent-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.agent-av{
+  width:48px;height:48px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--gold));
+  color:white;font-size:1.2rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.agent-name{font-weight:700;font-size:0.95rem;color:var(--dark)}
+.agent-role{font-size:0.75rem;color:var(--gray-400)}
+.agent-phone{
+  background:var(--gray-50);border-radius:10px;padding:10px 14px;
+  font-size:0.85rem;color:var(--gray-600);margin-bottom:14px;
+  border:1px solid var(--gray-100);display:flex;align-items:center;gap:8px;
+}
+.contact-textarea{
+  width:100%;border:1.5px solid var(--gray-200);border-radius:10px;
+  padding:11px 14px;font-size:0.88rem;font-family:inherit;resize:vertical;
+  transition:var(--t);
+}
+.contact-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+
+/* Similar */
+.similar-section{margin-top:56px}
+.similar-section h2{font-size:1.3rem;font-weight:800;color:var(--dark);margin-bottom:20px;letter-spacing:-0.3px}
+.similar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+@media(max-width:1024px){.detail-grid{grid-template-columns:1fr}.sidebar{position:static}}
+@media(max-width:700px){.feat-grid{grid-template-columns:1fr 1fr}.similar-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.similar-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+{% set imgs=[
+  'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=85',
+  'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=1200&q=85',
+  'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=85',
+  'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=85',
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=85',
+  'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1200&q=85',
+  'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&q=85',
+  'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=1200&q=85',
+  'https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=1200&q=85',
+  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=85',
+  'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&q=85',
+  'https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=1200&q=85',
+] %}
+{% set thumb_imgs=[
+  'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=400&q=70',
+  'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&q=70',
+  'https://images.unsplash.com/photo-1448630360428-65456885c650?w=400&q=70',
+  'https://images.unsplash.com/photo-1512314889357-e157c22f938d?w=400&q=70',
+] %}
+{% set idx = (listing.id[1:]|int - 1) % 12 %}
+{% set main_img = imgs[idx] %}
+
+<div class="detail-wrap">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="/">Home</a><span class="sep">›</span>
+    <a href="/listings">Properties</a><span class="sep">›</span>
+    <a href="/listings?city={{ listing.city }}">{{ listing.city }}</a><span class="sep">›</span>
+    <span style="color:var(--gray-600)">{{ listing.title }}</span>
+  </div>
+
+  <div class="detail-grid">
+    <!-- LEFT -->
+    <div>
+      <!-- Gallery -->
+      <div class="gallery">
+        <div class="gallery-main">
+          <img src="{{ main_img }}" alt="{{ listing.title }}" id="mainImg"/>
+          <div class="gallery-overlay">
+            <div class="gallery-badges">
+              <span class="prop-badge {{ 'badge-rent' if listing.status=='For Rent' else 'badge-sale' }}" style="position:static">{{ listing.status }}</span>
+              <span class="prop-badge" style="position:static;background:rgba(37,99,235,0.85);color:white">{{ listing.type }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="gallery-thumbs">
+          <div class="gallery-thumb active" onclick="switchImg('{{ main_img }}',this)">
+            <img src="{{ main_img }}" alt="Main"/>
+          </div>
+          {% for t in thumb_imgs %}
+          <div class="gallery-thumb" onclick="switchImg('{{ t }}',this)">
+            <img src="{{ t }}" alt="View {{ loop.index + 1 }}"/>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="detail-header">
+        <div class="detail-price">ETB {{ '{:,.0f}'.format(listing.price) }}</div>
+        <div class="detail-price-usd">≈ ${{ '{:,.0f}'.format(listing.price/57) }} USD</div>
+        <div class="detail-title">{{ listing.title }}</div>
+        <div class="detail-location">📍 {{ listing.zone }}, {{ listing.city }}, Ethiopia</div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="feat-grid">
+        {% for icon,val,lbl in [
+          ('🛏', listing.beds, 'Bedrooms'),
+          ('🚿', listing.baths, 'Bathrooms'),
+          ('📐', listing.area|string+'m²', 'Floor Area'),
+          ('📅', listing.year, 'Year Built'),
+          ('⭐', listing.qual|string+'/10', 'Quality'),
+          ('🏠', listing.type, 'Type'),
+        ] %}
+        <div class="feat-item">
+          <div class="fi-icon">{{ icon }}</div>
+          <div class="fi-val">{{ val }}</div>
+          <div class="fi-lbl">{{ lbl }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Quality Bar -->
+      <div class="qual-section">
+        <div class="qual-row">
+          <span class="qual-label">Overall Quality Rating</span>
+          <span class="qual-score">{{ listing.qual }}/10</span>
+        </div>
+        <div class="qual-track">
+          <div class="qual-fill" id="qualFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="detail-section">
+        <h3>📋 About This Property</h3>
+        <p class="desc-text">{{ listing.desc }}</p>
+      </div>
+
+      <!-- Details -->
+      <div class="detail-section">
+        <h3>📊 Property Details</h3>
+        <div class="info-table">
+          {% for key,val in [
+            ('Property Type', listing.type),
+            ('Status', listing.status),
+            ('Location', listing.zone + ', ' + listing.city),
+            ('Floor Area', listing.area|string + ' m²'),
+            ('Bedrooms', listing.beds|string),
+            ('Bathrooms', listing.baths|string),
+            ('Year Built', listing.year|string),
+            ('Quality Rating', listing.qual|string + ' / 10'),
+            ('Listing ID', listing.id),
+          ] %}
+          <div class="info-row">
+            <div class="info-key">{{ key }}</div>
+            <div class="info-val">{{ val }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="sidebar">
+
+      <!-- Price Card -->
+      <div class="s-card">
+        <div class="s-card-header">
+          <h3>💰 Price Summary</h3>
+          <span class="prop-badge {{ 'badge-rent' if listing.status=='For Rent' else 'badge-sale' }}" style="position:static;font-size:0.7rem;padding:4px 10px;border-radius:20px">{{ listing.status }}</span>
+        </div>
+        <div class="s-card-body">
+          <div class="s-price">ETB {{ '{:,.0f}'.format(listing.price) }}</div>
+          <div class="s-price-usd">≈ ${{ '{:,.0f}'.format(listing.price/57) }} USD</div>
+          <div class="price-breakdown">
+            <div class="pb-row"><span>Listing Price</span><span>ETB {{ '{:,.0f}'.format(listing.price) }}</span></div>
+            <div class="pb-row"><span>Est. Tax (2%)</span><span>ETB {{ '{:,.0f}'.format(listing.price*0.02) }}</span></div>
+            <div class="pb-row"><span>Agent Fee (1.5%)</span><span>ETB {{ '{:,.0f}'.format(listing.price*0.015) }}</span></div>
+            <div class="pb-row total"><span>Total Estimate</span><span>ETB {{ '{:,.0f}'.format(listing.price*1.035) }}</span></div>
+          </div>
+          <div class="s-actions">
+            <button onclick="toggleSave('{{ listing.id }}',this)"
+              class="btn btn-ghost {% if saved %}saved{% endif %}" style="flex:1;font-size:0.82rem" id="saveBtn">
+              {% if saved %}❤️ Saved{% else %}🤍 Save{% endif %}
+            </button>
+            <button onclick="navigator.share?navigator.share({title:'{{ listing.title }}',url:window.location.href}):showToast('Link copied!','info')"
+              class="btn btn-ghost" style="flex:1;font-size:0.82rem">🔗 Share</button>
+          </div>
+          <a href="#contactSection" class="btn btn-primary" style="width:100%;margin-top:10px;padding:13px;border-radius:12px">
+            📞 Contact Agent
+          </a>
+        </div>
+      </div>
+
+      <!-- Agent Card -->
+      <div class="s-card" id="contactSection">
+        <div class="s-card-header"><h3>🤝 Listed By</h3></div>
+        <div class="s-card-body">
+          <div class="agent-row">
+            <div class="agent-av">{{ listing.agent[0] }}</div>
+            <div>
+              <div class="agent-name">{{ listing.agent }}</div>
+              <div class="agent-role">Licensed Real Estate Agent · ⭐ 4.9</div>
+            </div>
+          </div>
+          <div class="agent-phone">📱 {{ listing.agent_phone }}</div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label style="font-size:0.72rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px">Your Message</label>
+            <textarea class="contact-textarea" rows="3" placeholder="Hi, I'm interested in this property..."></textarea>
+          </div>
+          <button class="btn btn-green" style="width:100%;padding:12px;border-radius:12px"
+            onclick="showToast('Message sent! The agent will contact you soon.','success')">
+            📩 Send Message
+          </button>
+          <button class="btn btn-ghost" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;font-size:0.85rem"
+            onclick="showToast('Viewing request submitted!','success')">
+            📅 Schedule Viewing
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Estimate widget -->
+      <div class="s-card">
+        <div class="s-card-header"><h3>🤖 AI Price Check</h3></div>
+        <div class="s-card-body" style="text-align:center">
+          <div style="font-size:0.83rem;color:var(--gray-500);margin-bottom:14px;line-height:1.6">
+            Want an AI-powered valuation for this property?
+          </div>
+          <a href="/#predict-section" class="btn btn-primary" style="width:100%;padding:12px;border-radius:12px">
+            🔍 Use AI Estimator
+          </a>
+          <div style="font-size:0.75rem;color:var(--gray-400);margin-top:10px">Model R²={{ bundle.r2 }} · 89% accuracy</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Similar Listings -->
+  {% if similar %}
+  <div class="similar-section">
+    <h2>🏘️ Similar Properties in {{ listing.city }}</h2>
+    <div class="similar-grid">
+      {% set s_imgs=['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=500&q=70','https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=500&q=70','https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500&q=70'] %}
+      {% for l in similar %}
+      <a href="/listing/{{ l.id }}" style="display:block">
+        <div class="prop-card">
+          <div class="prop-img">
+            <img src="{{ s_imgs[loop.index0 % 3] }}" alt="{{ l.title }}" loading="lazy"/>
+            <div class="prop-img-overlay"></div>
+            <span class="prop-badge {{ 'badge-rent' if l.status=='For Rent' else 'badge-sale' }}" style="font-size:0.7rem">{{ l.status }}</span>
+          </div>
+          <div class="prop-body">
+            <div class="prop-price">ETB {{ '{:,.0f}'.format(l.price) }}</div>
+            <div class="prop-title">{{ l.title }}</div>
+            <div class="prop-loc">📍 {{ l.zone }}, {{ l.city }}</div>
+            <div class="prop-feats">
+              <div class="prop-feat"><strong>{{ l.beds }}</strong>Beds</div>
+              <div class="prop-feat"><strong>{{ l.baths }}</strong>Baths</div>
+              <div class="prop-feat"><strong>{{ l.area }}m²</strong>Area</div>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Gallery switch
+function switchImg(src,thumb){
+  document.getElementById('mainImg').src=src;
+  document.querySelectorAll('.gallery-thumb').forEach(t=>t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+// Animate quality bar
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const fill=document.getElementById('qualFill');
+    if(fill) fill.style.width='{{ listing.qual * 10 }}%';
+  },300);
+});
+// Save button text update
+document.getElementById('saveBtn')?.addEventListener('click',function(){
+  const saved=this.classList.contains('saved');
+  this.textContent=saved?'🤍 Save':'❤️ Saved';
+});
+</script>
+{% endblock %}

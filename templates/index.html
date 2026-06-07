@@ -1,0 +1,717 @@
+{% extends "base.html" %}
+{% block title %}EthioHomes — Find Your Dream Home in Ethiopia{% endblock %}
+{% block extra_head %}
+<style>
+/* ══ HERO ══ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0a0f1e 0%,#0f1f3d 40%,#0d2c6e 100%);
+}
+.hero-bg-image{
+  position:absolute;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1920&q=80') center/cover no-repeat;
+  opacity:0.18;
+}
+.hero-particles{position:absolute;inset:0;z-index:1;overflow:hidden}
+.particle{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,0.06);animation:float linear infinite;
+}
+@keyframes float{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(-100px) rotate(720deg);opacity:0}
+}
+.hero-inner{
+  max-width:1320px;margin:0 auto;padding:0 28px;
+  position:relative;z-index:2;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;
+  padding-top:72px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  border-radius:30px;padding:7px 18px;font-size:0.78rem;font-weight:600;
+  color:rgba(255,255,255,0.85);margin-bottom:22px;backdrop-filter:blur(12px);
+  letter-spacing:0.3px;
+}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.3)}}
+.hero-title{
+  font-size:3.8rem;font-weight:900;color:white;line-height:1.05;
+  margin-bottom:20px;letter-spacing:-1.5px;
+}
+.hero-title .highlight{
+  background:linear-gradient(135deg,#f59e0b,#f97316,#ef4444);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.05rem;color:rgba(255,255,255,0.65);line-height:1.8;
+  margin-bottom:36px;max-width:480px;
+}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px}
+.hero-stats{display:flex;gap:0}
+.hero-stat{
+  padding:16px 24px;
+  border-right:1px solid rgba(255,255,255,0.1);
+}
+.hero-stat:first-child{padding-left:0}
+.hero-stat:last-child{border-right:none}
+.hero-stat .num{font-size:1.7rem;font-weight:900;color:white;letter-spacing:-0.5px}
+.hero-stat .lbl{font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:2px}
+
+/* Search card */
+.search-card{
+  background:rgba(255,255,255,0.97);
+  border-radius:24px;padding:28px;
+  box-shadow:0 32px 80px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.1);
+  backdrop-filter:blur(20px);
+}
+.search-card h3{font-size:1rem;font-weight:800;color:var(--dark);margin-bottom:20px;letter-spacing:-0.3px}
+.search-tabs{display:flex;background:var(--gray-100);border-radius:12px;padding:4px;margin-bottom:20px;gap:4px}
+.stab{
+  flex:1;padding:9px;border:none;background:transparent;border-radius:9px;
+  font-size:0.85rem;font-weight:700;cursor:pointer;transition:var(--t);color:var(--gray-500);
+  font-family:inherit;
+}
+.stab.active{background:white;color:var(--primary);box-shadow:var(--shadow-sm)}
+.stab:hover:not(.active){color:var(--gray-700);background:rgba(255,255,255,0.6)}
+.search-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.search-select,.search-input{
+  border:1.5px solid var(--gray-200);border-radius:10px;
+  padding:11px 14px;font-size:0.88rem;color:var(--gray-700);
+  width:100%;transition:var(--t);background:var(--gray-50);font-family:inherit;
+  -webkit-appearance:none;
+}
+.search-select:focus,.search-input:focus{
+  outline:none;border-color:var(--primary);background:white;
+  box-shadow:0 0 0 4px rgba(37,99,235,0.1);
+}
+.search-select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+.trust-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:0.78rem;color:var(--gray-400)}
+.trust-row span{display:flex;align-items:center;gap:4px}
+
+/* ══ STATS STRIP ══ */
+.stats-strip{background:white;border-bottom:1px solid var(--gray-100)}
+.stats-strip-inner{
+  max-width:1320px;margin:0 auto;padding:32px 28px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+}
+.stat-item{
+  text-align:center;padding:20px 16px;transition:var(--t);position:relative;
+}
+.stat-item::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:var(--gray-100)}
+.stat-item:last-child::after{display:none}
+.stat-item:hover{background:var(--primary-light)}
+.stat-item .ico{font-size:1.6rem;margin-bottom:8px}
+.stat-item .val{font-size:1.9rem;font-weight:900;color:var(--primary);letter-spacing:-0.5px}
+.stat-item .lbl{font-size:0.78rem;color:var(--gray-500);margin-top:3px;font-weight:500}
+
+/* ══ FEATURED HOMES ══ */
+.section{max-width:1320px;margin:0 auto;padding:0 28px}
+.listings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+/* ══ CITY CARDS ══ */
+.cities-section{
+  background:linear-gradient(135deg,var(--dark) 0%,#0d2c6e 100%);
+  padding:88px 28px;position:relative;overflow:hidden;
+}
+.cities-section::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,0.2),transparent 70%);
+}
+.cities-inner{max-width:1320px;margin:0 auto;position:relative;z-index:1}
+.cities-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.city-card{
+  border-radius:var(--radius);overflow:hidden;
+  position:relative;cursor:pointer;transition:var(--t);
+  aspect-ratio:3/2;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+}
+.city-card-img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform 0.6s ease;
+  filter:brightness(0.7);
+}
+.city-card:hover .city-card-img{transform:scale(1.1);filter:brightness(0.85)}
+.city-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,15,30,0.9) 0%,rgba(10,15,30,0.3) 60%,transparent 100%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
+  transition:var(--t);
+}
+.city-card:hover .city-card-overlay{background:linear-gradient(to top,rgba(37,99,235,0.85) 0%,rgba(37,99,235,0.2) 60%,transparent 100%)}
+.city-name{font-size:0.95rem;font-weight:800;color:white;letter-spacing:-0.2px}
+.city-count{font-size:0.75rem;color:rgba(255,255,255,0.7);margin-top:2px}
+.city-card:hover .city-name,.city-card:hover .city-count{color:white}
+
+/* ══ WHY US ══ */
+.why-section{padding:88px 28px}
+.why-inner{max-width:1320px;margin:0 auto}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.why-card{
+  padding:32px;border-radius:var(--radius);border:1.5px solid var(--gray-200);
+  background:white;transition:var(--t);position:relative;overflow:hidden;
+}
+.why-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--primary),var(--gold));
+  transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;
+}
+.why-card:hover{border-color:transparent;transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.why-card:hover::before{transform:scaleX(1)}
+.why-icon{
+  width:54px;height:54px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:18px;transition:var(--t-bounce);
+}
+.why-card:hover .why-icon{transform:scale(1.15) rotate(-5deg)}
+.why-card h3{font-size:1rem;font-weight:800;margin-bottom:10px;color:var(--dark);letter-spacing:-0.2px}
+.why-card p{font-size:0.85rem;color:var(--gray-500);line-height:1.7}
+
+/* ══ AI ESTIMATOR ══ */
+.predict-section{
+  padding:88px 28px;
+  background:linear-gradient(135deg,#f8faff 0%,#f0fdf4 50%,#fffbeb 100%);
+  position:relative;overflow:hidden;
+}
+.predict-section::before{
+  content:'🤖';position:absolute;right:-20px;top:50%;transform:translateY(-50%);
+  font-size:18rem;opacity:0.04;filter:blur(2px);
+}
+.predict-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.predict-shell{
+  background:white;border-radius:24px;
+  box-shadow:var(--shadow-xl);overflow:hidden;
+  border:1px solid var(--gray-100);
+}
+.predict-header{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  padding:28px 36px;display:flex;align-items:center;gap:18px;
+  position:relative;overflow:hidden;
+}
+.predict-header::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+.predict-header-icon{
+  width:56px;height:56px;background:rgba(255,255,255,0.15);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;backdrop-filter:blur(8px);
+}
+.predict-header h2{font-size:1.2rem;font-weight:800;color:white;letter-spacing:-0.3px}
+.predict-header p{font-size:0.83rem;color:rgba(255,255,255,0.8);margin-top:4px}
+.predict-body{display:grid;grid-template-columns:1.4fr 1fr}
+.predict-form-wrap{padding:32px 36px;border-right:1px solid var(--gray-100)}
+.fsec-title{
+  font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--primary);margin-bottom:14px;margin-top:22px;
+  padding-bottom:7px;border-bottom:1.5px solid var(--primary-light);
+  display:flex;align-items:center;gap:6px;
+}
+.predict-result{padding:32px;background:var(--gray-50);display:flex;flex-direction:column;gap:16px}
+.result-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:20px;color:var(--gray-400);
+}
+.result-empty .big-emoji{font-size:3.5rem;margin-bottom:14px;opacity:0.5;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.result-empty p{font-size:0.88rem;line-height:1.6;color:var(--gray-400)}
+.price-card{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:16px;padding:24px;text-align:center;
+  box-shadow:0 8px 28px rgba(37,99,235,0.35);
+}
+.price-card .lbl{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.7);margin-bottom:8px}
+.price-card .val{font-size:2rem;font-weight:900;color:white;letter-spacing:-0.5px;margin-bottom:4px}
+.price-card .sub{font-size:0.82rem;color:rgba(255,255,255,0.65)}
+.price-card .range{
+  display:inline-block;background:rgba(255,255,255,0.15);
+  border-radius:20px;padding:4px 14px;font-size:0.78rem;color:rgba(255,255,255,0.85);
+  margin-top:10px;backdrop-filter:blur(8px);
+}
+.conf-card{background:white;border-radius:14px;padding:18px;border:1px solid var(--gray-100)}
+.conf-top{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;margin-bottom:8px}
+.conf-top .title{font-weight:700;color:var(--gray-700)}
+.conf-top .pct{font-weight:800;color:var(--green);font-size:0.9rem}
+.conf-track{height:8px;background:var(--gray-100);border-radius:20px;overflow:hidden}
+.conf-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--green));width:0%;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+.inputs-card{background:white;border-radius:14px;padding:18px;border:1px solid var(--gray-100)}
+.inputs-title{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-400);margin-bottom:12px}
+.input-pills{display:flex;flex-wrap:wrap;gap:6px}
+.ipill{
+  font-size:0.73rem;padding:4px 11px;border-radius:20px;font-weight:600;
+  background:var(--primary-light);color:var(--primary);
+  border:1px solid rgba(37,99,235,0.15);
+}
+
+/* ══ CTA ══ */
+.cta-section{
+  background:linear-gradient(135deg,var(--dark) 0%,#0d2c6e 100%);
+  padding:88px 28px;text-align:center;position:relative;overflow:hidden;
+}
+.cta-section::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,0.25),transparent 70%);
+}
+.cta-section .inner{position:relative;z-index:1}
+.cta-section h2{font-size:2.5rem;font-weight:900;color:white;margin-bottom:14px;letter-spacing:-0.8px}
+.cta-section p{font-size:1rem;color:rgba(255,255,255,0.65);margin-bottom:32px;max-width:500px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+@media(max-width:1024px){.hero-inner{gap:36px}.hero-title{font-size:3rem}}
+@media(max-width:900px){
+  .hero-inner,.predict-body{grid-template-columns:1fr}
+  .listings-grid,.why-grid{grid-template-columns:1fr 1fr}
+  .cities-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-strip-inner{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .hero-title{font-size:2.2rem}
+  .listings-grid,.why-grid{grid-template-columns:1fr}
+  .hero-stats{flex-wrap:wrap}
+  .search-grid{grid-template-columns:1fr}
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg-image"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        🇪🇹 Ethiopia's #1 Property Platform
+      </div>
+      <h1 class="hero-title">
+        Find Your<br>
+        <span class="highlight">Dream Home</span><br>
+        in Ethiopia
+      </h1>
+      <p class="hero-sub">Browse verified listings across Addis Ababa, Hawassa, Bahir Dar and 12 more cities — with AI-powered price prediction.</p>
+      <div class="hero-cta">
+        <a href="/listings" class="btn btn-gold btn-xl">🏘️ Browse Homes</a>
+        <a href="/#predict-section" class="btn btn-xl" style="background:rgba(255,255,255,0.12);color:white;border:1.5px solid rgba(255,255,255,0.25);backdrop-filter:blur(8px)">🤖 AI Estimator</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">{{ stats.listings }}+</div><div class="lbl">Listings</div></div>
+        <div class="hero-stat"><div class="num">15</div><div class="lbl">Cities</div></div>
+        <div class="hero-stat"><div class="num">{{ stats.sold }}+</div><div class="lbl">Sold</div></div>
+        <div class="hero-stat"><div class="num">89%</div><div class="lbl">AI Accuracy</div></div>
+      </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-card">
+      <h3>🔍 Search Properties</h3>
+      <div class="search-tabs">
+        <button class="stab active" onclick="setSt(this,'For Sale')">🏠 Buy</button>
+        <button class="stab" onclick="setSt(this,'For Rent')">🔑 Rent</button>
+        <button class="stab" onclick="setSt(this,'')">📋 All</button>
+      </div>
+      <form action="/listings" method="GET">
+        <input type="hidden" name="status" id="statusInp" value="For Sale"/>
+        <div class="search-grid">
+          <select name="city" class="search-select">
+            <option value="">📍 All Cities</option>
+            {% for c in ['Addis Ababa','Bahir Dar','Dire Dawa','Gondar','Harar','Hawassa','Jimma','Mekelle','Adama','Arba Minch','Nekemte','Shashamane','Dessie','Debre Birhan','Jijiga'] %}
+            <option>{{ c }}</option>{% endfor %}
+          </select>
+          <select name="type" class="search-select">
+            <option value="">🏠 Property Type</option>
+            {% for t in ['Villa','Apartment','Condominium','Town House','Penthouse'] %}
+            <option>{{ t }}</option>{% endfor %}
+          </select>
+          <select name="beds" class="search-select">
+            <option value="">🛏 Bedrooms</option>
+            {% for b in [1,2,3,4,5] %}<option value="{{ b }}">{{ b }}+ Beds</option>{% endfor %}
+          </select>
+          <select name="max_price" class="search-select">
+            <option value="">💰 Max Price</option>
+            <option value="3000000">ETB 3M</option>
+            <option value="5000000">ETB 5M</option>
+            <option value="10000000">ETB 10M</option>
+            <option value="20000000">ETB 20M</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:0.95rem;border-radius:12px">
+          Search Properties →
+        </button>
+      </form>
+      <div class="trust-row">
+        <span>✅ Verified listings</span>
+        <span>🔒 Secure platform</span>
+        <span>🤖 AI-powered</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS ══ -->
+<div class="stats-strip">
+  <div class="stats-strip-inner">
+    <div class="stat-item"><div class="ico">🏘️</div><div class="val">{{ stats.listings }}+</div><div class="lbl">Active Listings</div></div>
+    <div class="stat-item"><div class="ico">📍</div><div class="val">15</div><div class="lbl">Ethiopian Cities</div></div>
+    <div class="stat-item"><div class="ico">✅</div><div class="val">{{ stats.sold }}+</div><div class="lbl">Successfully Sold</div></div>
+    <div class="stat-item"><div class="ico">🤖</div><div class="val">89%</div><div class="lbl">AI Accuracy</div></div>
+  </div>
+</div>
+
+<!-- ══ FEATURED LISTINGS ══ -->
+<section class="section" style="padding:88px 28px">
+  <div class="sec-header">
+    <div class="sec-tag">✨ Featured Properties</div>
+    <h2 class="sec-title">Handpicked Homes Just For You</h2>
+    <p class="sec-sub">Browse our most popular property listings across Ethiopia — updated daily</p>
+  </div>
+  <div class="listings-grid">
+    {% set home_imgs=[
+      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80',
+      'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80',
+      'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80',
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80',
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80'
+    ] %}
+    {% for l in listings %}
+    {% set idx = loop.index0 % 6 %}
+    <a href="/listing/{{ l.id }}" style="display:block">
+      <div class="prop-card">
+        <div class="prop-img">
+          <img src="{{ home_imgs[idx] }}" alt="{{ l.title }}" loading="lazy"/>
+          <div class="prop-img-overlay"></div>
+          <span class="prop-badge {{ 'badge-rent' if l.status=='For Rent' else 'badge-sale' }}">{{ l.status }}</span>
+          <button class="prop-save {% if user and l.id in user.saved %}saved{% endif %}"
+            onclick="event.preventDefault();toggleSave('{{ l.id }}',this)">
+            {% if user and l.id in user.saved %}❤️{% else %}🤍{% endif %}
+          </button>
+        </div>
+        <div class="prop-body">
+          <span class="prop-chip">{{ l.type }}</span>
+          <div class="prop-price">ETB {{ '{:,.0f}'.format(l.price) }}</div>
+          <div class="prop-title">{{ l.title }}</div>
+          <div class="prop-loc">📍 {{ l.zone }}, {{ l.city }}</div>
+          <div class="prop-feats">
+            <div class="prop-feat"><strong>{{ l.beds }}</strong>Beds</div>
+            <div class="prop-feat"><strong>{{ l.baths }}</strong>Baths</div>
+            <div class="prop-feat"><strong>{{ l.area }}m²</strong>Area</div>
+            <div class="prop-feat"><strong>{{ l.year }}</strong>Built</div>
+          </div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:44px">
+    <a href="/listings" class="btn btn-primary btn-lg">View All Properties →</a>
+  </div>
+</section>
+
+<!-- ══ CITIES ══ -->
+<section class="cities-section">
+  <div class="cities-inner">
+    <div class="sec-header" style="margin-bottom:0">
+      <div class="sec-tag" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.15)">🌍 Browse by City</div>
+      <h2 class="sec-title" style="color:white">Properties Across Ethiopia</h2>
+    </div>
+    <div class="cities-grid">
+      {% set city_imgs=[
+        ('Addis Ababa','https://images.unsplash.com/photo-1609348445892-8c37bdfeb3ec?w=400&q=80','4 listings'),
+        ('Hawassa','https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80','1 listing'),
+        ('Bahir Dar','https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=400&q=80','1 listing'),
+        ('Dire Dawa','https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=400&q=80','1 listing'),
+        ('Mekelle','https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&q=80','1 listing'),
+        ('Gondar','https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=400&q=80','1 listing'),
+        ('Jimma','https://images.unsplash.com/photo-1448630360428-65456885c650?w=400&q=80','1 listing'),
+        ('Harar','https://images.unsplash.com/photo-1512314889357-e157c22f938d?w=400&q=80','1 listing'),
+      ] %}
+      {% for city,img,count in city_imgs %}
+      <a href="/listings?city={{ city }}" class="city-card">
+        <img class="city-card-img" src="{{ img }}" alt="{{ city }}" loading="lazy"/>
+        <div class="city-card-overlay">
+          <div class="city-name">{{ city }}</div>
+          <div class="city-count">{{ count }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHY US ══ -->
+<section class="why-section">
+  <div class="why-inner">
+    <div class="sec-header">
+      <div class="sec-tag">💡 Why EthioHomes</div>
+      <h2 class="sec-title">The Smarter Way to Find Property</h2>
+    </div>
+    <div class="why-grid">
+      {% set feats=[
+        ('🤖','AI Price Prediction','Our XGBoost model achieves 89% accuracy, giving you instant data-driven valuations for any Ethiopian property.','#dbeafe'),
+        ('✅','Verified Listings','Every property is verified. No fake listings, no hidden fees — just transparent, honest real estate.','#d1fae5'),
+        ('📍','All Major Cities','Listings from Addis Ababa to Arba Minch, Bahir Dar to Dire Dawa. Ethiopia\'s most complete database.','#fef3c7'),
+        ('🔒','Secure Platform','Your data is protected with encrypted logins, secure sessions, and a trusted community of users.','#ede9fe'),
+        ('📱','Modern Interface','Fast, responsive design that works beautifully on desktop, tablet, and mobile.','#fee2e2'),
+        ('🤝','Trusted Agents','Connect with verified local agents who know the Ethiopian property market inside and out.','#e0f2fe'),
+      ] %}
+      {% for icon,title,desc,bg in feats %}
+      <div class="why-card">
+        <div class="why-icon" style="background:{{ bg }}">{{ icon }}</div>
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ AI PRICE ESTIMATOR ══ -->
+<section class="predict-section" id="predict-section">
+  <div class="predict-inner">
+    <div class="sec-header">
+      <div class="sec-tag">🤖 AI Powered</div>
+      <h2 class="sec-title">Instant Price Estimator</h2>
+      <p class="sec-sub">Enter property details and our XGBoost model predicts the market price in seconds</p>
+    </div>
+    <div class="predict-shell">
+      <div class="predict-header">
+        <div class="predict-header-icon">🏠</div>
+        <div>
+          <h2>Property Price Estimator</h2>
+          <p>XGBoost · R²={{ bundle.r2 }} · 1,460 Ethiopian properties trained</p>
+        </div>
+      </div>
+      <div class="predict-body">
+        <form class="predict-form-wrap" id="predictForm">
+          <div class="fsec-title">📍 Location</div>
+          <div class="form-grid-2" style="gap:10px">
+            <div class="form-group">
+              <label>City</label>
+              <select name="city">{% for c in bundle.cities %}<option>{{ c }}</option>{% endfor %}</select>
+            </div>
+            <div class="form-group">
+              <label>Zone</label>
+              <select name="zone">{% for z in bundle.zones %}<option>{{ z }}</option>{% endfor %}</select>
+            </div>
+            <div class="form-group">
+              <label>Zoning Type</label>
+              <select name="ms_zoning">{% for z in bundle.ms_zonings %}<option>{{ z }}</option>{% endfor %}</select>
+            </div>
+            <div class="form-group">
+              <label>Lot Area (m²)</label>
+              <input type="number" name="lot_area" value="200" min="50" max="5000"/>
+            </div>
+          </div>
+
+          <div class="fsec-title">🏗️ Property</div>
+          <div class="form-grid-2" style="gap:10px">
+            <div class="form-group">
+              <label>Type</label>
+              <select name="bldg_type">{% for b in bundle.bldg_types %}<option>{{ b }}</option>{% endfor %}</select>
+            </div>
+            <div class="form-group">
+              <label>Style</label>
+              <select name="house_style">{% for h in bundle.house_styles %}<option>{{ h }}</option>{% endfor %}</select>
+            </div>
+            <div class="form-group">
+              <label>Living Area (m²)</label>
+              <input type="number" name="gr_liv_area" value="150" min="40" max="600"/>
+            </div>
+            <div class="form-group">
+              <label>Basement Area (m²)</label>
+              <input type="number" name="total_bsmt_sf" value="60" min="0" max="300"/>
+            </div>
+          </div>
+
+          <div class="fsec-title">🛏 Rooms & Garage</div>
+          <div class="form-grid-3" style="gap:10px">
+            <div class="form-group">
+              <label>Bedrooms</label>
+              <input type="number" name="bedroom_abvgr" value="3" min="1" max="8"/>
+            </div>
+            <div class="form-group">
+              <label>Bathrooms</label>
+              <input type="number" name="full_bath" value="2" min="1" max="6"/>
+            </div>
+            <div class="form-group">
+              <label>Garage Cars</label>
+              <input type="number" name="garage_cars" value="1" min="0" max="4"/>
+            </div>
+          </div>
+
+          <div class="fsec-title">⭐ Quality & Age</div>
+          <div class="form-grid-2" style="gap:10px;margin-bottom:14px">
+            <div class="form-group">
+              <label>Year Built</label>
+              <input type="number" name="year_built" value="2010" min="1970" max="2024"/>
+            </div>
+            <div class="form-group">
+              <label>Kitchen Quality</label>
+              <select name="kitchen_qual">
+                <option value="Ex">Excellent</option><option value="Gd" selected>Good</option>
+                <option value="TA">Average</option><option value="Fa">Fair</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Overall Quality (1–10)</label>
+            <div class="slider-wrap">
+              <input type="range" name="overall_qual" min="1" max="10" value="7"
+                oninput="document.getElementById('qv').textContent=this.value"/>
+              <div class="slider-val" id="qv">7</div>
+            </div>
+          </div>
+
+          <input type="hidden" name="overall_cond" value="5"/>
+          <input type="hidden" name="year_remod" value="2015"/>
+          <input type="hidden" name="fireplaces" value="1"/>
+          <input type="hidden" name="totrms_abvgrd" value="7"/>
+          <input type="hidden" name="heating_qc" value="Gd"/>
+          <input type="hidden" name="roof_style" value="Flat"/>
+          <input type="hidden" name="exterior1st" value="Plastered"/>
+          <input type="hidden" name="foundation" value="Concrete"/>
+          <input type="hidden" name="garage_type" value="Attached"/>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;border-radius:12px;font-size:0.95rem;margin-top:4px" id="pBtn">
+            <div class="spinner" id="pSpin"></div>
+            <span id="pTxt">🔍 Estimate Price Now</span>
+          </button>
+        </form>
+
+        <!-- Result Panel -->
+        <div class="predict-result" id="resultPanel">
+          <div class="result-empty" id="pEmpty">
+            <div class="big-emoji">🏡</div>
+            <p>Fill in the property details and click <strong>Estimate Price Now</strong> to get an instant AI-powered valuation.</p>
+            <div style="margin-top:20px;background:white;border-radius:12px;padding:16px;border:1px solid var(--gray-100);text-align:left;width:100%">
+              <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-400);margin-bottom:10px">Model Details</div>
+              {% for lbl,val in [('Algorithm','XGBoost Regressor'),('R² Score',''+bundle.r2|string),('MAE','ETB '+'{:,.0f}'.format(bundle.mae)),('Training Data','1,460 samples'),('Cities','15 Ethiopian cities')] %}
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;padding:5px 0;border-bottom:1px solid var(--gray-50)">
+                <span style="color:var(--gray-500)">{{ lbl }}</span>
+                <span style="font-weight:700;color:var(--gray-700)">{{ val }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div id="pResult" style="display:none;flex-direction:column;gap:14px">
+            <div class="price-card">
+              <div class="lbl">Estimated Market Value</div>
+              <div class="val" id="priceVal">—</div>
+              <div class="sub" id="priceUsd">—</div>
+              <div class="range" id="priceRange">—</div>
+            </div>
+            <div class="conf-card">
+              <div class="conf-top">
+                <span class="title">Model Confidence</span>
+                <span class="pct" id="confPct"></span>
+              </div>
+              <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+            </div>
+            <div class="inputs-card">
+              <div class="inputs-title">Key Inputs Used</div>
+              <div class="input-pills" id="iPills"></div>
+            </div>
+            <div style="background:#eff6ff;border-radius:12px;padding:12px 16px;font-size:0.8rem;color:var(--primary-dark);border:1px solid rgba(37,99,235,0.1)">
+              💡 Range reflects ±8% market variation. Actual price depends on negotiation and market timing.
+            </div>
+            <button onclick="resetPredictor()" class="btn btn-ghost" style="border-radius:10px;font-size:0.85rem">🔄 Try Another Property</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+{% if not user %}
+<section class="cta-section">
+  <div class="inner">
+    <h2>Ready to Find Your Home?</h2>
+    <p>Join thousands of Ethiopians finding their dream property on EthioHomes every day</p>
+    <div class="cta-btns">
+      <a href="/signup" class="btn btn-gold btn-xl">Create Free Account →</a>
+      <a href="/listings" class="btn btn-xl" style="background:rgba(255,255,255,0.1);color:white;border:1.5px solid rgba(255,255,255,0.2)">Browse Properties</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+// Particles
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const s=Math.random()*60+20;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;
+      animation-duration:${Math.random()*20+15}s;
+      animation-delay:${Math.random()*15}s;`;
+    c.appendChild(p);
+  }
+})();
+
+function setSt(btn,val){
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('statusInp').value=val;
+}
+
+// Predict
+document.getElementById('predictForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('pBtn');
+  const sp=document.getElementById('pSpin');
+  const bt=document.getElementById('pTxt');
+  btn.disabled=true; sp.style.display='block'; bt.textContent='Calculating...';
+  try{
+    const fd=new FormData(e.target);
+    const r=await fetch('/predict',{method:'POST',body:fd});
+    const d=await r.json();
+    if(d.success){
+      document.getElementById('pEmpty').style.display='none';
+      const res=document.getElementById('pResult');
+      res.style.display='flex';
+      document.getElementById('priceVal').textContent=d.price;
+      document.getElementById('priceUsd').textContent='≈ '+d.price_usd;
+      document.getElementById('priceRange').textContent='Range: '+d.low+' — '+d.high;
+      const r2pct=Math.round({{ bundle.r2 }}*100);
+      document.getElementById('confPct').textContent=r2pct+'%';
+      setTimeout(()=>document.getElementById('confFill').style.width=r2pct+'%',100);
+      const pills=document.getElementById('iPills'); pills.innerHTML='';
+      [['City',fd.get('city')],['Area',fd.get('gr_liv_area')+'m²'],
+       ['Beds',fd.get('bedroom_abvgr')],['Quality',fd.get('overall_qual')+'/10'],
+       ['Built',fd.get('year_built')],['Type',fd.get('bldg_type')]
+      ].forEach(([k,v])=>{
+        const s=document.createElement('span');
+        s.className='ipill'; s.textContent=k+': '+v; pills.appendChild(s);
+      });
+      showToast('Price estimated successfully!','success');
+    } else showToast(d.error,'error');
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.disabled=false;sp.style.display='none';bt.textContent='🔍 Estimate Price Now';}
+});
+
+function resetPredictor(){
+  document.getElementById('predictForm').reset();
+  document.getElementById('pResult').style.display='none';
+  document.getElementById('pEmpty').style.display='flex';
+  document.getElementById('qv').textContent='7';
+  document.getElementById('confFill').style.width='0%';
+}
+</script>
+{% endblock %}
